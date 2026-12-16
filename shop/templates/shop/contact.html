@@ -1,0 +1,13 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+  <h1 class="text-3xl font-bold mb-4">Contact us</h1>
+  <div class="max-w-2xl space-y-3 text-gray-700">
+    <p>Questions about an order or a product? Send us an email.</p>
+    <p>Email: <a href="mailto:you@example.com" class="text-blue-600 underline">you@example.com</a></p>
+    <p>Please include your order number if you have one. You can find it on
+       the <a href="{% url 'order_lookup' %}" class="text-blue-600 underline">Track order</a> page.</p>
+  </div>
+{% endblock %}

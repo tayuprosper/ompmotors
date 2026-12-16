@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Product, Order, OrderItem
+from .models import Product, Order, OrderItem, Category
 # Register your models here.
 
 admin.site.register(Product)
@@ -16,5 +16,7 @@ class OrderAdmin(admin.ModelAdmin):
     inline       = [OrderItemInline]
     
     
-    
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    prepopulated_fields = {"slug": ("name",)}
     

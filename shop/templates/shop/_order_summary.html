@@ -1,0 +1,20 @@
+<div class="border rounded bg-white p-6">
+  <p class="font-bold text-lg">Order #{{ order.id }}</p>
+  <p class="mb-3">
+    Status:
+    {% if order.status == "paid" %}
+      <span class="text-green-700 font-bold">Paid</span>
+    {% else %}
+      <span class="text-yellow-700 font-bold">Waiting for payment confirmation</span>
+    {% endif %}
+  </p>
+
+  {% for i in order.items.all %}
+    <div class="flex justify-between">
+      <span>{{ i.name }} x {{ i.quantity }}</span>
+      <span>${{ i.line_total|floatformat:2 }}</span>
+    </div>
+  {% endfor %}
+
+  <p class="font-bold mt-3">Total: ${{ order.total|floatformat:2 }}</p>
+</div>

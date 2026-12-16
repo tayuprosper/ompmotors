@@ -2,23 +2,39 @@ import stripe
 import json
 from django.conf import settings
 from django.http import HttpResponse
+from django.db.models import Q
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
-from .models import Product, Order, OrderItem
+from .models import Product, Order, OrderItem, Category
 
 
 # Create your views here.
 
 def product_list(request):
     products = Product.objects.filter(in_stock=True)
-    items, total = get_cart_items(request)
-    return render(request, "shop/product_list.html", {
-        "products": products, 
-        "items": items, 
-        "total": total  
-        })  
 
+    q = request.GET.get("q", "").strip()
+    if q:
+        products = products.filter(
+            Q(name__icontains=q) | Q(description__icontains=q)
+        )
+
+    current = None
+    slug = request.GET.get("category", "")
+    if slug:
+        current = Category.objects.filter(slug=slug).first()
+        if current:
+            products = products.filter(category=current)
+
+    return render(request, "shop/product_list.html", {
+        "products": products,
+        "categories": Category.objects.all(),
+        "current": current,
+        "q": q,
+    })
 
 def get_cart_items(request):
     cart = request.session.get("cart", {})
@@ -41,7 +57,7 @@ def cart_add(request, product_id):
     request.session['cart'] = cart
     items, total = get_cart_items(request)
     
-    return render(request, "shop/_cart.html", {"items": items, "total": total})
+    return render(request, "shop/_cart_response.html", {"items": items, "total": total})
 
 def cart_remove(request, product_id):
     cart = request.session.get("cart", {})
@@ -52,7 +68,7 @@ def cart_remove(request, product_id):
             del cart[key]
     request.session["cart"] = cart
     items, total = get_cart_items(request)
-    return render(request, "shop/_cart.html", {"items": items, "total": total})
+    return render(request, "shop/_cart_response.html", {"items": items, "total": total})
 
 
 
@@ -62,10 +78,15 @@ def checkout(request):
     if not items:
         return redirect("product_list")
 
+    email = request.POST.get("email", "").strip()
+    try:
+        validate_email(email)
+    except ValidationError:
+        return redirect("cart_details")
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
     total_cents = sum(i["product"].price_cents * i["qty"] for i in items)
-    order = Order.objects.create(total_cents=total_cents)
+    order = Order.objects.create(total_cents=total_cents, email=email)
 
     line_items = []
     for item in items:
@@ -87,10 +108,11 @@ def checkout(request):
     session = stripe.checkout.Session.create(
         mode="payment",
         line_items=line_items,
+        customer_email=email,
         client_reference_id=str(order.id),
-        success_url=settings.SITE_URL + "/success/",
+        success_url=settings.SITE_URL + "/success/?session_id={CHECKOUT_SESSION_ID}",
         cancel_url=settings.SITE_URL + "/",
-        shipping_address_collection={"allowed_countries": ["US","CA","UA"]},
+        # shipping_address_collection={"allowed_countries": ["US","CA","UA"]},
     )
 
     order.stripe_session_id = session.id
@@ -98,8 +120,14 @@ def checkout(request):
     return redirect(session.url, code=303)
 
 def success(request):
-    request.session["cart"] = {}
-    return render(request, "shop/success.html")
+    session_id = request.GET.get("session_id", "")
+    order = None
+    if session_id:
+        order = Order.objects.filter(stripe_session_id=session_id).first()
+    if order:
+        request.session["cart"] = {}
+    return render(request, "shop/success.html", {"order": order})
+
 
 
 @csrf_exempt
@@ -124,7 +152,7 @@ def stripe_webhook(request):
         if order and session.get("payment_status") == "paid":
             order.status = "paid"
             details = session.get("customer_details") or {}
-            order.email = details.get("email") or ""
+            order.email = details.get("email") or order.email
             shipping = (session.get("collected_information") or {}).get("shipping_details") or {}
             addr = shipping.get("address") or {}
             order.shipping_name = shipping.get("name") or ""
@@ -137,3 +165,26 @@ def stripe_webhook(request):
             order.save()
 
     return HttpResponse(status=200)
+
+def product_details(request, product_id):
+    product = get_object_or_404(Product, id=product_id, in_stock=True)
+    return render(request, "shop/product_details.html", {"product": product})
+    
+
+def cart_details(request):
+    items, total =get_cart_items(request)
+    return render(request, "shop/cart.html", {"items": items, "total": total})
+
+
+def order_lookup(request):
+    order = None
+    error = ""
+    
+    if request.method == "POST":
+        number = request.POST.get("order_number", "").strip().lstrip("#")
+        email  = request.POST.get("email", "").strip()
+        if number.isdigit() and email:
+            order = Order.objects.filter(id=int(number), email__iexact=email).first()
+        if not order:
+            error = "We could not find an order with those details."
+    return render(request, "shop/order_lookup.html", {"order": order, "error": error})

@@ -1,0 +1,54 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title%}OMP OUTBOARD MOTORS{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/logos/omp-icon-favicon.svg' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  </head>
+  <body class="bg-gray-50 min-h-screen flex flex-col"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <header class="bg-white border-b">
+      <nav class="max-w-5xl mx-auto flex justify-between items-center p-4">
+        <a href="{% url 'product_list' %}" class="inline-flex items-center">
+          <img
+            src="{% static 'images/logos/omp-logo-horizontal.svg' %}"
+            alt="OMP Outboard Motors"
+            class="h-10 w-auto"
+          />
+        </a>
+        <div class="flex gap-4">
+          <a href="{% url 'order_lookup' %}">Track order</a>
+          <a href="{% url 'product_list' %}">Shop</a>
+          <a href="{% url 'cart_details' %}"
+                  <a href="{% url 'cart_details' %}" class="relative" aria-label="Cart">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+               stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+          </svg>
+          <span id="cart-count"
+                class="absolute -top-2 -right-2 bg-black text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">{{ cart_count }}</span>
+        </a>
+        </div>
+      </nav>
+    </header>
+    <main class="max-w-5xl mx-auto w-full flex-1 p-4">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-t bg-white text-sm text-gray-500 p-4">
+    <div class="max-w-5xl mx-auto flex flex-wrap justify-between gap-2">
+      <span>&copy; My Store</span>
+      <div class="flex gap-4">
+        <a href="{% url 'about' %}" class="hover:underline">About</a>
+        <a href="{% url 'shipping' %}" class="hover:underline">Shipping and returns</a>
+        <a href="{% url 'contact' %}" class="hover:underline">Contact</a>
+      </div>
+    </div>
+  </footer>
+  </body>
+</html>
