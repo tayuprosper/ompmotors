@@ -1,0 +1,15 @@
+<div class="border rounded p-4 bg-white flex flex-col">
+  <a href="{% url 'product_detail' p.id %}" class="flex-1">
+    {% if p.image %}
+      <img src="{{ p.image.url }}" class="w-full h-36 sm:h-48 object-cover">
+    {% endif %}
+    <h2 class="font-bold mt-2 hover:underline">{{ p.name }}</h2>
+  </a>
+  <p class="mt-2">${{ p.price|floatformat:2 }}</p>
+  <button
+    hx-post="{% url 'cart_add' p.id %}"
+    hx-swap="none"
+    class="mt-2 bg-black text-white px-3 py-1 rounded self-start">
+    Add to cart
+  </button>
+</div>

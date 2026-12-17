@@ -2,7 +2,11 @@ from django.contrib import admin
 from .models import Product, Order, OrderItem, Category
 # Register your models here.
 
-admin.site.register(Product)
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_display = ("name", "category", "price_cents", "in_stock")
+    list_editable = ("category", "price_cents", "in_stock")
+    list_filter = ("category", "in_stock")
 
 
 class OrderItemInline(admin.TabularInline):

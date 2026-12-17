@@ -168,7 +168,8 @@ conda-meta/
 
 # Rope project settings
 .ropeproject
-
+__pycache__/
+.pyc
 # mkdocs/Zensical documentation
 /site
 media/

@@ -166,10 +166,30 @@ def stripe_webhook(request):
 
     return HttpResponse(status=200)
 
-def product_details(request, product_id):
+def product_detail(request, product_id):
     product = get_object_or_404(Product, id=product_id, in_stock=True)
-    return render(request, "shop/product_details.html", {"product": product})
-    
+
+    similar = []
+    if product.category:
+        similar = list(
+            Product.objects.filter(in_stock=True, category=product.category)
+            .exclude(id=product.id)
+            .order_by("-id")[:4]
+        )
+
+    if len(similar) < 4:
+        used = [p.id for p in similar] + [product.id]
+        others = (
+            Product.objects.filter(in_stock=True)
+            .exclude(id__in=used)
+            .order_by("-id")[: 4 - len(similar)]
+        )
+        similar += list(others)
+
+    return render(request, "shop/product_details.html", {
+        "product": product,
+        "similar": similar,
+    }) 
 
 def cart_details(request):
     items, total =get_cart_items(request)
@@ -188,3 +208,5 @@ def order_lookup(request):
         if not order:
             error = "We could not find an order with those details."
     return render(request, "shop/order_lookup.html", {"order": order, "error": error})
+
+

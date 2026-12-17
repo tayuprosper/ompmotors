@@ -26,5 +26,13 @@
       </button>
     </div>
   </div>
+    {% if similar %}
+    <h2 class="text-2xl font-bold mt-12 mb-4">Similar products</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      {% for p in similar %}
+        {% include "shop/_product_card.html" %}
+      {% endfor %}
+    </div>
+  {% endif %}
   {% endblock %}
   

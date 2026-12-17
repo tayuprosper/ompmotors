@@ -9,7 +9,7 @@ urlpatterns = [
     path("checkout/", views.checkout, name="checkout"),
     path("success/", views.success, name="success"),
     path("webhook/", views.stripe_webhook, name="stripe_webhook"),
-    path("product/<int:product_id>", views.product_details, name="product_details"),
+    path("product/<int:product_id>", views.product_detail, name="product_detail"),
     path("cart/", views.cart_details, name="cart_details"),
     path("order/", views.order_lookup, name="order_lookup"),
     path("about/", TemplateView.as_view(template_name="shop/about.html"), name="about"),

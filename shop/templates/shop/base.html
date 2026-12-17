@@ -20,7 +20,7 @@
             class="h-10 w-auto"
           />
         </a>
-              <div class="flex items-center gap-4">
+        <div class="flex items-center gap-4">
           <a href="{% url 'order_lookup' %}">Track order</a>
           <a href="{% url 'product_list' %}">Shop</a>
           <a href="{% url 'cart_details' %}"
@@ -36,12 +36,26 @@
         </div>
       </nav>
     </header>
+      <div class="bg-blue-700 text-white">
+    <div class="max-w-6xl mx-auto flex gap-6 overflow-x-auto whitespace-nowrap px-4 py-2 text-sm font-semibold [scrollbar-width:none]">
+      <a href="{% url 'product_list' %}"
+         class="hover:underline {% if request.resolver_match.url_name == 'product_list' and not request.GET.category %}underline{% endif %}">
+        Shop All
+      </a>
+      {% for c in nav_categories %}
+        <a href="{% url 'product_list' %}?category={{ c.slug }}"
+           class="hover:underline {% if request.GET.category == c.slug %}underline{% endif %}">
+          {{ c.name }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
     <main class="max-w-5xl mx-auto w-full flex-1 p-4">
       {% block content %}{% endblock %}
     </main>
 
     <footer class="border-t bg-white text-sm text-gray-500 p-4">
-    <div class="max-w-5xl mx-auto flex flex-wrap justify-between gap-2">
+    <div class="max-w-6xl mx-auto flex flex-wrap justify-between gap-2">
       <span>&copy; My Store</span>
       <div class="flex gap-4">
         <a href="{% url 'about' %}" class="hover:underline">About</a>

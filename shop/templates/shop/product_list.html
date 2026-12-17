@@ -1,9 +1,6 @@
 {% extends "shop/base.html" %}
 {% block title %}SHOP{% endblock %} 
 {% block content %}
-  <h1 class="text-3xl font-bold mb-4">
-    {% if current %}{{ current.name }}{% else %}Shop{% endif %}
-  </h1>
 
   <form method="get" class="flex gap-2 mb-4">
     <input type="text" name="q" value="{{ q }}" placeholder="Search products"
@@ -14,40 +11,12 @@
     <button class="bg-black text-white px-4 py-2 rounded">Search</button>
   </form>
 
-  <div class="flex flex-wrap gap-2 mb-6">
-    <a href="{% url 'product_list' %}{% if q %}?q={{ q|urlencode }}{% endif %}"
-       class="px-3 py-1 rounded border {% if not current %}bg-black text-white{% else %}bg-white{% endif %}">
-      All
-    </a>
-    {% for c in categories %}
-      <a href="?category={{ c.slug }}{% if q %}&q={{ q|urlencode }}{% endif %}"
-         class="px-3 py-1 rounded border {% if current == c %}bg-black text-white{% else %}bg-white{% endif %}">
-        {{ c.name }}
-      </a>
-    {% endfor %}
-  </div>
-
   <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-  {% for p in products %}
-  <div class="border rounded p-4 bg-white">
-    <a href="{% url 'product_details' p.id %}">
-      {% if p.image %}
-      <img src="{{ p.image.url }}" class="w-full h-36 sm:h-48 object-cover">
-      {% endif %}
-      <h2 class="font-bold mt-2 hover:underline">{{ p.name }}</h2>
-    </a>
-    <p>${{ p.price|floatformat:2 }}</p>
-    <button
-      hx-post="{% url 'cart_add' p.id %}"
-      hx-swap="none"
-      class="mt-2 bg-black text-white px-3 py-1 rounded"
-    >
-      Add to cart
-    </button>
-  </div>
-  {% empty %}
-    <p>No products found.</p>
-  {% endfor %}
+      {% for p in products %}
+      {% include "shop/_product_card.html" %}
+    {% empty %}
+      <p>No products found.</p>
+    {% endfor %}
 </div>
 
 {% endblock %}
