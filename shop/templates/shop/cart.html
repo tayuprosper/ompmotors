@@ -5,11 +5,7 @@
 {% block content %}
   <h1 class="text-3xl font-bold mb-6">Your cart</h1>
 
-  <div id="cart" class="p-6 border bg-white rounded">
+  <div id="cart">
     {% include "shop/_cart.html" %}
   </div>
-
-  <a href="{% url 'product_list' %}" class="inline-block mt-4 text-blue-600 underline">
-    Keep shopping
-  </a>
 {% endblock %}

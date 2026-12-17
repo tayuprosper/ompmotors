@@ -10,18 +10,18 @@
     {% if current %}
       <input type="hidden" name="category" value="{{ current.slug }}">
     {% endif %}
-    <button class="bg-black text-white px-4 py-2 rounded">Search</button>
+    <button class="bg-brand text-white px-4 py-2 rounded">Search</button>
   </form>
   {% if brands and not q and not current and not current_brand %}
     <h2 class="text-xl font-bold uppercase tracking-wide mb-3">Shop popular brands</h2>
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
       {% for b in brands %}
-        <a href="?brand={{ b.slug }}"
-           class="relative h-24 rounded-lg overflow-hidden bg-slate-700 flex items-center justify-center">
+                <a href="?brand={{ b.slug }}"
+           class="relative h-24 rounded-lg overflow-hidden bg-brand flex items-center justify-center">
           {% if b.image %}
             <img src="{{ b.image.url }}" alt="" class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black/50 hover:bg-black/40"></div>
           {% endif %}
-          <div class="absolute inset-0 bg-black/50 hover:bg-black/40"></div>
           <span class="relative text-white text-xl font-extrabold uppercase tracking-wide text-center px-2">
             {{ b.name }}
           </span>

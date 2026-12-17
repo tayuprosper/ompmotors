@@ -1,24 +1,41 @@
 {% extends "shop/base.html" %}
 
-{% block title %}Find your order{% endblock %}
+{% block title %}Track your order{% endblock %}
 
 {% block content %}
-  <h1 class="text-3xl font-bold mb-4">Find your order</h1>
+<div class="max-w-xl mx-auto">
+  <h1 class="text-3xl font-bold mb-2">Track your order</h1>
+  <p class="text-gray-600 mb-6">Enter your order number and the email you used at checkout.</p>
 
-  <form method="post" class="max-w-md space-y-3 mb-6">
+  <form method="post" class="bg-white border rounded p-6 space-y-4">
     {% csrf_token %}
-    <input type="text" name="order_number" placeholder="Order number, like 12"
-           class="border rounded px-3 py-2 w-full">
-    <input type="email" name="email" placeholder="Email used at checkout"
-           class="border rounded px-3 py-2 w-full">
-    <button class="bg-black text-white px-4 py-2 rounded">Look up order</button>
+    <div>
+      <label for="order_number" class="block text-sm font-semibold mb-1">Order number</label>
+      <input id="order_number" type="text" name="order_number"
+             value="{{ request.POST.order_number }}" placeholder="For example 12"
+             class="border rounded px-3 py-2 w-full">
+    </div>
+    <div>
+      <label for="email" class="block text-sm font-semibold mb-1">Email</label>
+      <input id="email" type="email" name="email"
+             value="{{ request.POST.email }}" placeholder="you@example.com"
+             class="border rounded px-3 py-2 w-full">
+    </div>
+    <button class="bg-brand text-white px-4 py-3 rounded w-full font-semibold">
+      Track order
+    </button>
   </form>
 
   {% if error %}
-    <p class="text-red-600">{{ error }}</p>
+    <div class="mt-4 border border-red-200 bg-red-50 text-red-700 rounded p-3">
+      {{ error }}
+    </div>
   {% endif %}
 
   {% if order %}
-    {% include "shop/_order_summary.html" %}
+    <div class="mt-6">
+      {% include "shop/_order_summary.html" %}
+    </div>
   {% endif %}
+</div>
 {% endblock %}
