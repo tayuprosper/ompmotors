@@ -3,14 +3,14 @@
     <span>{{ item.product.name }} x {{ item.qty }}</span>
     <span>
       ${{ item.line|floatformat:2 }}
-      <button
+            <button
         hx-post="{% url 'cart_add' item.product.id %}"
         hx-target="#cart"
-        class="ml-2 text-green-700">+</button>
+        class="ml-2 px-3 py-1 border rounded text-green-700">+</button>
       <button
         hx-post="{% url 'cart_remove' item.product.id %}"
         hx-target="#cart"
-        class="ml-2 text-red-600">-</button>
+        class="ml-1 px-3 py-1 border rounded text-red-600">-</button>
     </span>
   </div>
 {% empty %}

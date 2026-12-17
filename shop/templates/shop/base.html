@@ -12,7 +12,7 @@
   <body class="bg-gray-50 min-h-screen flex flex-col"
       hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     <header class="bg-white border-b">
-      <nav class="max-w-5xl mx-auto flex justify-between items-center p-4">
+          <nav class="max-w-5xl mx-auto flex flex-wrap justify-between items-center gap-2 p-4">
         <a href="{% url 'product_list' %}" class="inline-flex items-center">
           <img
             src="{% static 'images/logos/omp-logo-horizontal.svg' %}"
@@ -20,7 +20,7 @@
             class="h-10 w-auto"
           />
         </a>
-        <div class="flex gap-4">
+              <div class="flex items-center gap-4">
           <a href="{% url 'order_lookup' %}">Track order</a>
           <a href="{% url 'product_list' %}">Shop</a>
           <a href="{% url 'cart_details' %}"
