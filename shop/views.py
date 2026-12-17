@@ -8,7 +8,7 @@ from django.core.validators import validate_email
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
-from .models import Product, Order, OrderItem, Category
+from .models import Product, Order, OrderItem, Category, Brand
 
 
 # Create your views here.
@@ -29,13 +29,22 @@ def product_list(request):
         if current:
             products = products.filter(category=current)
 
+    current_brand = None
+    brand_slug = request.GET.get("brand", "")
+    if brand_slug:
+        current_brand = Brand.objects.filter(slug=brand_slug).first()
+        if current_brand:
+            products = products.filter(brand=current_brand)
+
     return render(request, "shop/product_list.html", {
         "products": products,
         "categories": Category.objects.all(),
+        "brands": Brand.objects.all(),
         "current": current,
+        "current_brand": current_brand,
         "q": q,
     })
-
+    
 def get_cart_items(request):
     cart = request.session.get("cart", {})
     items = []

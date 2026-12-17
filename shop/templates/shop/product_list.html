@@ -1,7 +1,9 @@
 {% extends "shop/base.html" %}
 {% block title %}SHOP{% endblock %} 
 {% block content %}
-
+  <h1 class="text-3xl font-bold mb-4">
+    {% if current %}{{ current.name }}{% elif current_brand %}{{ current_brand.name }}{% else %}Shop{% endif %}
+  </h1>
   <form method="get" class="flex gap-2 mb-4">
     <input type="text" name="q" value="{{ q }}" placeholder="Search products"
            class="border rounded px-3 py-2 flex-1">
@@ -10,7 +12,23 @@
     {% endif %}
     <button class="bg-black text-white px-4 py-2 rounded">Search</button>
   </form>
-
+  {% if brands and not q and not current and not current_brand %}
+    <h2 class="text-xl font-bold uppercase tracking-wide mb-3">Shop popular brands</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
+      {% for b in brands %}
+        <a href="?brand={{ b.slug }}"
+           class="relative h-24 rounded-lg overflow-hidden bg-slate-700 flex items-center justify-center">
+          {% if b.image %}
+            <img src="{{ b.image.url }}" alt="" class="absolute inset-0 w-full h-full object-cover">
+          {% endif %}
+          <div class="absolute inset-0 bg-black/50 hover:bg-black/40"></div>
+          <span class="relative text-white text-xl font-extrabold uppercase tracking-wide text-center px-2">
+            {{ b.name }}
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
   <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
       {% for p in products %}
       {% include "shop/_product_card.html" %}

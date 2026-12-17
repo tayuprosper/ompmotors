@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Product, Order, OrderItem, Category
+from .models import Product, Order, OrderItem, Category, Brand
 # Register your models here.
 
 @admin.register(Product)
@@ -7,6 +7,9 @@ class ProductAdmin(admin.ModelAdmin):
     list_display = ("name", "category", "price_cents", "in_stock")
     list_editable = ("category", "price_cents", "in_stock")
     list_filter = ("category", "in_stock")
+    list_display = ("name", "category", "brand", "price_cents", "in_stock")
+    list_editable = ("category", "brand", "price_cents", "in_stock")
+    list_filter = ("category", "brand", "in_stock")
 
 
 class OrderItemInline(admin.TabularInline):
@@ -24,3 +27,7 @@ class OrderAdmin(admin.ModelAdmin):
 class CategoryAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
     
+
+@admin.register(Brand)
+class BrandAdmin(admin.ModelAdmin):
+    prepopulated_fields = {"slug": ("name",)}

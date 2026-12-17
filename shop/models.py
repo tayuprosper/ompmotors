@@ -1,5 +1,13 @@
 from django.db import models
 
+class Brand(models.Model):
+    name = models.CharField(max_length=50)
+    slug = models.SlugField(unique=True)
+    image = models.ImageField(upload_to="brands/", blank=True)
+
+    def __str__(self):
+        return self.name
+
 # Create your models here.
 class Category(models.Model):
     name = models.CharField(max_length=50)
@@ -22,7 +30,10 @@ class Product(models.Model):
         Category, null=True, blank=True,
         on_delete=models.SET_NULL, related_name="products",
     )
-    
+    brand = models.ForeignKey(
+        Brand, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="products",
+    )
     def __str__(self):
         return self.name
     
@@ -61,3 +72,5 @@ class OrderItem(models.Model):
     @property
     def line_total(self):
         return self.price_cents * self.quantity / 100
+    
+    
